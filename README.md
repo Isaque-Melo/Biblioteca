@@ -40,8 +40,7 @@ git clone https://github.com/Isaque-Melo/biblioteca-backend.git
 git clone https://github.com/Isaque-Melo/biblioteca-frontend.git
 
 Crie o arquivo docker-compose.yml: Na raiz da pasta sistema-biblioteca (ao lado das pastas dos projetos), crie um arquivo chamado docker-compose.yml com o seguinte conteúdo:
-YAML
-
+```yaml
 version: '3.8'
 
 services:
@@ -53,7 +52,7 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     ports:
-      - "5432:5432" 
+      - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     networks:
@@ -92,6 +91,7 @@ volumes:
 networks:
   biblioteca-net:
     driver: bridge
+```
 
 Inicie a aplicação:
 Bash
