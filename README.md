@@ -98,23 +98,23 @@ Bash
 
     docker-compose up -d --build
 
-🚀 Acessando a Aplicação
+## 🚀 Acessando a Aplicação
 
-    Frontend: Acesse http://localhost:4200
-
-    API (Swagger/Backend): Acesse http://localhost:8081/swagger-ui/index.html
-
-    Banco de Dados: localhost:5432 (Usuário/Senha: postgres)
-
+* **Frontend:** [http://localhost:4200](http://localhost:4200)
+* **API (Swagger/Backend):** [http://localhost:8081/swagger-ui/index.html](http://localhost:8081/swagger-ui/index.html)
+* **Banco de Dados:** `localhost:5432`
+    * **Usuário:** `postgres`
+    * **Senha:** `postgres`
     
-    sistema-biblioteca/
+### 📂 Estrutura do Projeto
+
+```text
+sistema-biblioteca/
 ├── docker-compose.yml
-
-├── biblioteca-backend/  <-- (Repositório clonado)
-
+├── biblioteca-backend/       <-- (Repositório clonado)
 │   ├── Dockerfile
-│   └── src...
-└── biblioteca-frontend/ <-- (Repositório clonado)
-
+│   └── src/
+└── biblioteca-frontend/      <-- (Repositório clonado)
     ├── Dockerfile
-    └── src...
+    └── src/
+```
