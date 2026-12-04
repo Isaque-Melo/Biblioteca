@@ -1,48 +1,38 @@
-# Projeto Biblioteca (API Backend)  Backend 
+# Projeto Biblioteca
 
-Este repositório contém a API REST para o projeto da Biblioteca, construída com **Spring Boot**, Java e PostgreSQL.
+API backend da aplicação Biblioteca, desenvolvida em Java 17 com Spring Boot e PostgreSQL. Este repositório fornece a API REST consumida pelo frontend Angular.
 
-Esta API é consumida por uma aplicação frontend separada.
+O backend utiliza a porta `8081` e se conecta ao PostgreSQL pelo banco `biblioteca_db`.
 
-## Arquitetura
+## Pré-requisitos
 
-Este é um projeto full-stack dividido em dois repositórios:
+- Git
+- Docker
+- Docker Compose
 
-* **Backend (Este repositório):** API REST em Spring Boot.
-* **Frontend (Angular e typescript):** 🔗 [Repositório do Frontend](https://github.com/Isaque-Melo/biblioteca-frontend.git)
+Verifique as instalações:
 
----
+```bash
+git --version
+docker --version
+docker compose version
+```
 
-🐳 Como Rodar o Projeto com Docker
+## Preparar os repositórios
 
-Este projeto é dividido em dois repositórios (Frontend e Backend). Para rodar a aplicação completa utilizando Docker, siga os passos abaixo.
-Pré-requisitos
+Crie uma pasta principal e clone os repositórios com os nomes usados no exemplo abaixo:
 
-    Docker e Docker Compose instalados na sua máquina.
-
-    Git instalado.
-
-Passo a Passo
-
-    Crie uma pasta para o projeto e entre nela:
-    Bash
-
+```bash
 mkdir sistema-biblioteca
 cd sistema-biblioteca
 
-Clone os dois repositórios dentro desta pasta: Certifique-se de que as pastas tenham os nomes exatos abaixo para que o Docker as encontre.
-Bash
-
-# Clone o Backend
 git clone https://github.com/Isaque-Melo/biblioteca-backend.git
-
-# Clone o Frontend
 git clone https://github.com/Isaque-Melo/biblioteca-frontend.git
+```
 
-Crie o arquivo docker-compose.yml: Na raiz da pasta sistema-biblioteca (ao lado das pastas dos projetos), crie um arquivo chamado docker-compose.yml com o seguinte conteúdo:
+Na raiz de `sistema-biblioteca`, crie o arquivo `docker-compose.yml` com o conteúdo a seguir:
+
 ```yaml
-version: '3.8'
-
 services:
   db:
     image: postgres:15-alpine
@@ -55,66 +45,168 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-    networks:
-      - biblioteca-net
-    restart: always
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d biblioteca_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
 
   backend:
-    build: ./biblioteca-backend
+    build:
+      context: ./biblioteca-backend
+      dockerfile: Dockerfile
     container_name: biblioteca-api
-    ports:
-      - "8081:8081"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/biblioteca_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
       DB_USERNAME: postgres
       DB_PASSWORD: postgres
-      CORS_ALLOWED_ORIGINS: http://localhost:4200
+      SERVER_PORT: 8081
+    ports:
+      - "8081:8081"
     depends_on:
-      - db
-    restart: on-failure
-    networks:
-      - biblioteca-net
+      db:
+        condition: service_healthy
+    restart: unless-stopped
 
   frontend:
-    build: ./biblioteca-frontend
+    build:
+      context: ./biblioteca-frontend
+      dockerfile: Dockerfile
     container_name: biblioteca-ui
     ports:
       - "4200:80"
     depends_on:
       - backend
-    networks:
-      - biblioteca-net
+    restart: unless-stopped
 
 volumes:
   postgres_data:
-
-networks:
-  biblioteca-net:
-    driver: bridge
 ```
 
-Inicie a aplicação:
-Bash
+## Subir a aplicação
 
-    docker-compose up -d --build
+Na pasta `sistema-biblioteca`, onde está o arquivo `docker-compose.yml`, execute:
 
-## 🚀 Acessando a Aplicação
+```bash
+docker compose up -d --build
+```
 
-* **Frontend:** [http://localhost:4200](http://localhost:4200)
-* **API (Swagger/Backend):** [http://localhost:8081/swagger-ui/index.html](http://localhost:8081/swagger-ui/index.html)
-* **Banco de Dados:** `localhost:5432`
-    * **Usuário:** `postgres`
-    * **Senha:** `postgres`
-    
-### 📂 Estrutura do Projeto
+Na primeira execução, aguarde o PostgreSQL, o backend e o frontend ficarem prontos. Para acompanhar a inicialização:
+
+```bash
+docker compose logs -f
+```
+
+## Acessos
+
+- Frontend: http://localhost:4200
+- Swagger: http://localhost:8081/swagger-ui/index.html
+- PostgreSQL: `localhost:5432`
+
+## Banco de dados
+
+- Banco: `biblioteca_db`
+- Usuário: `postgres`
+- Senha: `postgres`
+
+Exemplo de conexão local:
+
+```text
+Host: localhost
+Porta: 5432
+Banco: biblioteca_db
+Usuário: postgres
+Senha: postgres
+```
+
+## Usuário administrador inicial
+
+Na primeira inicialização, o backend cria o usuário administrador:
+
+- E-mail: `admin@biblioteca.com`
+- Senha: `admin123`
+
+## Comandos Docker Compose
+
+Iniciar os containers em segundo plano:
+
+```bash
+docker compose up -d
+```
+
+Criar ou atualizar as imagens e iniciar os containers:
+
+```bash
+docker compose up -d --build
+```
+
+Parar os containers:
+
+```bash
+docker compose stop
+```
+
+Parar e remover os containers e a rede:
+
+```bash
+docker compose down
+```
+
+Parar, remover containers e apagar os dados do PostgreSQL:
+
+```bash
+docker compose down -v
+```
+
+Reiniciar todos os serviços:
+
+```bash
+docker compose restart
+```
+
+Ver logs de todos os serviços:
+
+```bash
+docker compose logs
+```
+
+Acompanhar os logs em tempo real:
+
+```bash
+docker compose logs -f
+```
+
+Ver os logs de um serviço específico:
+
+```bash
+docker compose logs -f backend
+docker compose logs -f frontend
+docker compose logs -f db
+```
+
+Se sua instalação usa Docker Compose na sintaxe antiga, substitua `docker compose` por `docker-compose` nos comandos acima. Exemplo:
+
+```bash
+docker-compose up -d --build
+docker-compose down
+docker-compose restart
+docker-compose logs -f
+```
+
+## Estrutura de diretórios
 
 ```text
 sistema-biblioteca/
 ├── docker-compose.yml
-├── biblioteca-backend/       <-- (Repositório clonado)
+├── biblioteca-backend/
 │   ├── Dockerfile
+│   ├── pom.xml
+│   ├── mvnw
 │   └── src/
-└── biblioteca-frontend/      <-- (Repositório clonado)
+└── biblioteca-frontend/
     ├── Dockerfile
     └── src/
 ```
